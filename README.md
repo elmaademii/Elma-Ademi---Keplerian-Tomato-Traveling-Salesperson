@@ -1,47 +1,58 @@
-# ---Keplerian-Tomato-Traveling-Salesperson--
-Studentja: Elma Ademi
-Lënda: Dizajni dhe Analiza e Algoritmeve
-Sfida: SpOC 4: Keplerian Tomato Traveling Salesperson, Agjencia Evropiane e Hapësirës (ESA)
+# Keplerian Tomato Traveling Salesperson (ESA SpOC 4)
 
-Problemi
+**Studentja:** Elma Ademi  
+**Lënda:** Dizajni dhe Analiza e Algoritmeve  
+**Sfida:** [SpOC 4: Keplerian Tomato Traveling Salesperson](https://optimise.esa.int/challenge/spoc-4-keplerian-tomato-traveling-salesperson/About), Agjencia Evropiane e Hapësirës (ESA)
+
+## Problemi
 
 Një anije kozmike duhet të mbledhë N domate që rrotullohen në orbita Kepleriane rreth Hënës, në kohën totale më të shkurtër të mundshme. Çdo transferim nga një domate te tjetra llogaritet me problemin e Lambert-it dhe duhet të kushtojë ΔV ≤ 100 m/s. Lejohen vetëm 5 manovra deri në 600 m/s. Është një TSP që varet nga koha, pra NP-i vështirë.
 
-Rezultatet
-Instanca	Domate (N)	Koha e misionit	Vlefshmëria
-easy	49	122.66 ditë	✓
-medium	181	176.73 ditë	✓
-hard	1051	356.50 ditë	✓
+## Rezultatet
 
-Për krahasim, sipas rezultateve të publikuara në arXiv 2608.14354, në instancën hard vendi i 1-rë kishte 337.65 ditë dhe i 3-ti 393.23 ditë.
+| Instanca | Domate (N) | Koha e misionit | Vlefshmëria |
+| --- | --- | --- | --- |
+| easy | 49 | **122.66 ditë** | ✓ |
+| medium | 181 | **176.73 ditë** | ✓ |
+| hard | 1051 | **356.50 ditë** | ✓ |
 
-Algoritmi
-Zgjidhësi Lambert (Izzo 2015): port në C++ i pykep::lambert_problem. Llogarit ΔV njësoj si compute_transfer zyrtar.
-Earliest-Arrival (EA): për dy domate dhe një kohë nisjeje, gjen mbërritjen më të hershme të mundshme. Skanon rrjetën (koha e nisjes, koha e fluturimit) sipas kohës së mbërritjes dhe ndalet te zgjidhja e parë e vlefshme.
-Lema FIFO: meqë anija mund të presë te çdo domate, për një renditje të dhënë mbërritja më e hershme në çdo hap jep kohët optimale. Kështu kërkimi bëhet vetëm mbi renditjet.
-Beam Search: ndërton renditjen hap pas hapi dhe ruan B gjendjet më të mira. Kandidatët zgjidhen sipas inklinimit dhe fazës orbitale.
-Programim Dinamik: për renditjen e gjetur, vendos në mënyrë optimale se ku përdoren 5 manovrat e shtrenjta.
-Kompleksiteti (Big O)
-	Kompleksiteti
-Ky algoritëm	O(N·B·w·C_EA + B·N²), ose O(N·B·w·C_EA) me tregues inkrementalë, pra linear në N
-Kufiri i poshtëm	Ω(N), sepse duhet të lexohet hyrja
-Held–Karp (ekzakt)	O(2^N·N²), rreth 10¹⁸ operacione për N = 49
-Forcë brutale	O(N!·N)
+Për krahasim, sipas rezultateve të publikuara në [arXiv 2608.14354](https://arxiv.org/html/2608.14354), në instancën hard vendi i 1-rë kishte 337.65 ditë dhe i 3-ti 393.23 ditë.
+
+## Algoritmi
+
+1. **Zgjidhësi Lambert (Izzo 2015):** port në C++ i `pykep::lambert_problem`. Llogarit ΔV njësoj si `compute_transfer` zyrtar.
+2. **Earliest-Arrival (EA):** për dy domate dhe një kohë nisjeje, gjen mbërritjen më të hershme të mundshme. Skanon rrjetën (koha e nisjes, koha e fluturimit) sipas kohës së mbërritjes dhe ndalet te zgjidhja e parë e vlefshme.
+3. **Lema FIFO:** meqë anija mund të presë te çdo domate, për një renditje të dhënë mbërritja më e hershme në çdo hap jep kohët optimale. Kështu kërkimi bëhet vetëm mbi renditjet.
+4. **Beam Search:** ndërton renditjen hap pas hapi dhe ruan B gjendjet më të mira. Kandidatët zgjidhen sipas inklinimit dhe fazës orbitale.
+5. **Programim Dinamik:** për renditjen e gjetur, vendos në mënyrë optimale se ku përdoren 5 manovrat e shtrenjta.
+
+## Kompleksiteti (Big O)
+
+| | Kompleksiteti |
+| --- | --- |
+| Ky algoritëm | O(N·B·w·C_EA + B·N²), ose O(N·B·w·C_EA) me tregues inkrementalë, pra linear në N |
+| Kufiri i poshtëm | Ω(N), sepse duhet të lexohet hyrja |
+| Held–Karp (ekzakt) | O(2^N·N²), rreth 10¹⁸ operacione për N = 49 |
+| Forcë brutale | O(N!·N) |
 
 Këtu B = gjerësia e beam, w = kandidatë për gjendje dhe C_EA = kostoja e një thirrjeje EA (konstante në N).
 
-Skedarët (dosja kttsp/)
-Skedari	Roli
-kttsp.hpp	Efemeridat Kepleriane dhe zgjidhësi Lambert
-solver.cpp	Algoritmi: EA, Beam Search, Programim Dinamik
-evaluate.cpp, verify.py, kepler_check.py	Vlerësues i pavarur i zgjidhjeve
-test_lambert.cpp	Testi i zgjidhësit Lambert
-make_submission.py	Krijon JSON për dorëzim në optimise.esa.int
-problems/	Instancat zyrtare (easy, medium, hard)
-solutions/	Zgjidhjet më të mira
-utils_users.py	Kodi zyrtar i ESA (kërkon pykep 2.x)
-Si ekzekutohet
-bash
+## Skedarët (dosja `kttsp/`)
+
+| Skedari | Roli |
+| --- | --- |
+| `kttsp.hpp` | Efemeridat Kepleriane dhe zgjidhësi Lambert |
+| `solver.cpp` | Algoritmi: EA, Beam Search, Programim Dinamik |
+| `evaluate.cpp`, `verify.py`, `kepler_check.py` | Vlerësues i pavarur i zgjidhjeve |
+| `test_lambert.cpp` | Testi i zgjidhësit Lambert |
+| `make_submission.py` | Krijon JSON për dorëzim në optimise.esa.int |
+| `problems/` | Instancat zyrtare (easy, medium, hard) |
+| `solutions/` | Zgjidhjet më të mira |
+| `utils_users.py` | Kodi zyrtar i ESA (kërkon pykep 2.x) |
+
+## Si ekzekutohet
+
+```bash
 cd kttsp
 g++ -O3 -march=native -std=c++17 -pthread -o solver solver.cpp
 g++ -O2 -std=c++17 -o evaluate evaluate.cpp
@@ -53,23 +64,25 @@ g++ -O2 -std=c++17 -o evaluate evaluate.cpp
 
 # verifikimi
 python3 verify.py problems/easy.kttsp solutions/easy.json
+```
 
 Parametrat:
 
-B: gjerësia e beam.
-w: kandidatë për gjendje.
-n_per: pika të rrjetës për periudhë orbitale.
-plan: 0 për inklinim në rritje, 1 për inklinim në zbritje.
-lambda: penalizim (në ditë) për çdo domate të lënë pas.
-G dhe pragu: grupet e inklinimit që shihen njëkohësisht.
-Verifikimi
+- `B`: gjerësia e beam.
+- `w`: kandidatë për gjendje.
+- `n_per`: pika të rrjetës për periudhë orbitale.
+- `plan`: 0 për inklinim në rritje, 1 për inklinim në zbritje.
+- `lambda`: penalizim (në ditë) për çdo domate të lënë pas.
+- `G` dhe pragu: grupet e inklinimit që shihen njëkohësisht.
 
-verify.py kontrollon të gjitha kushtet e sfidës:
+## Verifikimi
 
-permutacionin e domateve;
-renditjen e kohëve;
-kufijtë e ΔV;
-numrin e manovrave të shtrenjta.
+`verify.py` kontrollon të gjitha kushtet e sfidës:
+
+- permutacionin e domateve;
+- renditjen e kohëve;
+- kufijtë e ΔV;
+- numrin e manovrave të shtrenjta.
 
 Çdo hark kontrollohet edhe me propagim të pavarur Keplerian: gabimi i pozicionit del nën 1 cm.
 
@@ -77,7 +90,7 @@ Rezerva e sigurisë: ΔV ≤ 99.5 m/s për manovrat normale dhe ≤ 599 m/s për
 
 Verifikimi me kodin zyrtar (pykep 2.x):
 
-python
+```python
 import json
 from utils_users import TomatoProblem
 p = TomatoProblem("problems/easy.kttsp")
@@ -85,8 +98,11 @@ x = json.load(open("solutions/easy.json"))["x"]
 N = (len(x) + 2) // 3; L = N - 1
 dv = [p.compute_transfer(int(x[2*L+k]), int(x[2*L+k+1]), x[k], x[L+k]) for k in range(L)]
 print("ΔV maks normal:", max(d for d in dv if d <= 100), "| exceptions:", sum(d > 100 for d in dv), "| f =", x[L-1] + x[2*L-1])
-Referenca
-ESA Advanced Concepts Team: esa/SpOC4
-D. Izzo, Revisiting Lambert's problem, Celestial Mechanics and Dynamical Astronomy 121 (2015)
-pykep
-M. Bannach, G. Acciarini, D. Izzo, On the Keplerian TSP and VRP, IAC 2024
+```
+
+## Referenca
+
+- ESA Advanced Concepts Team: [esa/SpOC4](https://github.com/esa/SpOC4)
+- D. Izzo, *Revisiting Lambert's problem*, Celestial Mechanics and Dynamical Astronomy 121 (2015)
+- [pykep](https://esa.github.io/pykep/)
+- M. Bannach, G. Acciarini, D. Izzo, *On the Keplerian TSP and VRP*, IAC 2024
