@@ -140,7 +140,12 @@ struct Ctx {
         const Orbit &A = P->orb[a], &Bo = P->orb[b];
         double ua = A.argp + A.M0 + A.n * t * DAY2SEC, ub = Bo.argp + Bo.M0 + Bo.n * t * DAY2SEC;
         double d = std::remainder(ub - ua, 2 * PI);
-        return std::fabs(d) + 5.0 * plane_angle(a, b);
+        static const double SG = getenv("PH_SIGN") ? atof(getenv("PH_SIGN")) : 0.0;   // +1: preferon përpara, -1: prapa
+        static const double AL = getenv("PH_ALPHA") ? atof(getenv("PH_ALPHA")) : 1.0; // penalizim për drejtimin tjetër
+        static const double PW = getenv("PH_W") ? atof(getenv("PH_W")) : 5.0;         // pesha e këndit të planit
+        double ph = std::fabs(d);
+        if (SG != 0.0 && d * SG < 0) ph *= AL;
+        return ph + PW * plane_angle(a, b);
     }
     // kandidatët: të pavizituarit në G grupet e para të papërfunduara, renditur sipas heuristikës, top-w
     std::vector<int> candidates(const State &s) const {
