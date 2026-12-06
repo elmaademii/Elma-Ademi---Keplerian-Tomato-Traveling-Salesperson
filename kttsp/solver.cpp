@@ -231,7 +231,8 @@ State beam_search(Ctx &C, int threads) {
             s.t = c.leg.arr; s.exc += c.leg.exc; s.maxpos = std::max(s.maxpos, C.grp[c.cand]); s.score = c.score;
             // eliminim i dublikatave (e njëjta bashkësi + pozicion): mbajmë më të mirën
             long long key = c.cand * 31LL + s.exc; for (int k = 0; k < n; ++k) if (s.vis[k]) key = key * 1000003LL + k;
-            if (seen.count(key)) continue; seen[key] = s.score;
+            if (seen.count(key)) continue;
+            seen[key] = s.score;
             nb.push_back(std::move(s));
         }
         beam.swap(nb);
