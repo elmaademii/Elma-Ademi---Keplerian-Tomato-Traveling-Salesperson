@@ -1,0 +1,80 @@
+# Optimizim i gjatë në GitHub Actions: 20 ekzekutime paralele (deri në ~5.5 orë secili).
+# Nisja: tab-i Actions -> "Optimizo KTTSP" -> Run workflow.
+name: Optimizo KTTSP
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Minuta për çdo ekzekutim (maks. 330)"
+        default: "330"
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {inst: hard, chunk: 0, n: 10}
+          - {inst: hard, chunk: 1, n: 10}
+          - {inst: hard, chunk: 2, n: 10}
+          - {inst: hard, chunk: 3, n: 10}
+          - {inst: hard, chunk: 4, n: 10}
+          - {inst: hard, chunk: 5, n: 10}
+          - {inst: hard, chunk: 6, n: 10}
+          - {inst: hard, chunk: 7, n: 10}
+          - {inst: hard, chunk: 8, n: 10}
+          - {inst: hard, chunk: 9, n: 10}
+          - {inst: medium, chunk: 0, n: 6}
+          - {inst: medium, chunk: 1, n: 6}
+          - {inst: medium, chunk: 2, n: 6}
+          - {inst: medium, chunk: 3, n: 6}
+          - {inst: medium, chunk: 4, n: 6}
+          - {inst: medium, chunk: 5, n: 6}
+          - {inst: easy, chunk: 0, n: 4}
+          - {inst: easy, chunk: 1, n: 4}
+          - {inst: easy, chunk: 2, n: 4}
+          - {inst: easy, chunk: 3, n: 4}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kompilo
+        working-directory: kttsp
+        run: |
+          g++ -O3 -march=native -std=c++17 -pthread -o solver solver.cpp
+          sed 's/^int main(/int solver_main(/' solver.cpp > solver_lib.cpp
+          g++ -O3 -march=native -std=c++17 -pthread -o improve improve.cpp
+          g++ -O2 -std=c++17 -o check check.cpp
+      - name: Kërko (${{ matrix.inst }} pjesa ${{ matrix.chunk }})
+        working-directory: kttsp
+        run: bash run_chunk.sh ${{ matrix.inst }} ${{ matrix.chunk }} ${{ matrix.n }} ${{ github.event.inputs.minutes }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: res-${{ matrix.inst }}-${{ matrix.chunk }}
+          path: kttsp/out/best_*.json
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: log-${{ matrix.inst }}-${{ matrix.chunk }}
+          path: kttsp/out/log_*.txt
+          if-no-files-found: ignore
+  best:
+    needs: search
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: res-*
+          path: kttsp/results
+      - name: Zgjidh më të mirat
+        working-directory: kttsp
+        run: |
+          g++ -O2 -std=c++17 -o check check.cpp
+          python3 pick_best.py | tee -a $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZGJIDHJET-MË-TË-MIRA
+          path: kttsp/best/
