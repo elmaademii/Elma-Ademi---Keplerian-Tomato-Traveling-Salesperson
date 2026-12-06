@@ -37,6 +37,26 @@ Për krahasim, sipas rezultateve të publikuara në [arXiv 2608.14354](https://a
 
 Këtu B = gjerësia e beam, w = kandidatë për gjendje dhe C_EA = kostoja e një thirrjeje EA (konstante në N).
 
+### Rasti më i mirë, mesatar dhe më i keq
+
+Kostoja e EA varet nga K, numri i rreshtave që skanon derisa gjen transferimin (≈ K²/2 llogaritje Lambert).
+
+| Rasti | Kur ndodh | Totali |
+| --- | --- | --- |
+| Më i miri (Ω) | transferimi gjendet menjëherë, K = 1 | Θ(N·B·w·R + B·N²) |
+| Mesatar (Θ) | K = kohëzgjatja mesatare e harkut / h | Θ(N·B·w·E[K²]·R̄ + B·N²) |
+| Më i keqi (O) | skanohet gjithë horizonti, K = K_max | O(N·B·w·K_max²·R + B·N² log N) |
+
+Matjet në zgjidhjet reale (`python3 analiza_kompleksitetit.py`):
+
+| Instanca | N | Harku mesatar | Më i miri (pika/EA) | Mesatar (pika/EA) | Më i keqi (pika/EA) |
+| --- | --- | --- | --- | --- | --- |
+| easy | 49 | 2.56 ditë | 1 | 6 617 | 51 milionë |
+| medium | 181 | 0.98 ditë | 1 | 1 525 | 51 milionë |
+| hard | 1051 | 0.34 ditë | 1 | 369 | 51 milionë |
+
+Rasti mesatar është 10⁴–10⁵ herë më i lirë se rasti më i keq. Kostoja mesatare për hap nuk rritet me N, pra totali mesatar është linear në N. Rasti mesatar është empirik, i matur mbi instancat e sfidës.
+
 ## Skedarët (dosja `kttsp/`)
 
 | Skedari | Roli |
@@ -45,6 +65,7 @@ Këtu B = gjerësia e beam, w = kandidatë për gjendje dhe C_EA = kostoja e nj�
 | `solver.cpp` | Algoritmi: EA, Beam Search, Programim Dinamik |
 | `evaluate.cpp`, `verify.py`, `kepler_check.py` | Vlerësues i pavarur i zgjidhjeve |
 | `test_lambert.cpp` | Testi i zgjidhësit Lambert |
+| `analiza_kompleksitetit.py` | Mat rastin më të mirë, mesatar dhe më të keq të kompleksitetit |
 | `make_submission.py` | Krijon JSON për dorëzim në optimise.esa.int |
 | `problems/` | Instancat zyrtare (easy, medium, hard) |
 | `solutions/` | Zgjidhjet më të mira |
@@ -99,6 +120,10 @@ N = (len(x) + 2) // 3; L = N - 1
 dv = [p.compute_transfer(int(x[2*L+k]), int(x[2*L+k+1]), x[k], x[L+k]) for k in range(L)]
 print("ΔV maks normal:", max(d for d in dv if d <= 100), "| exceptions:", sum(d > 100 for d in dv), "| f =", x[L-1] + x[2*L-1])
 ```
+
+## Vizualizimi 3D
+
+`kttsp_3d.html` tregon misionin në 3D: Hënën, orbitat, domatet që lëvizin dhe trajektoren e anijes, të llogaritura nga zgjidhjet në `kttsp/solutions/`. Shkarkojeni dhe hapeni në shfletues (kërkon internet).
 
 ## Referenca
 
