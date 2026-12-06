@@ -15,26 +15,26 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {inst: hard, chunk: 0, n: 10}
-          - {inst: hard, chunk: 1, n: 10}
-          - {inst: hard, chunk: 2, n: 10}
-          - {inst: hard, chunk: 3, n: 10}
-          - {inst: hard, chunk: 4, n: 10}
-          - {inst: hard, chunk: 5, n: 10}
-          - {inst: hard, chunk: 6, n: 10}
-          - {inst: hard, chunk: 7, n: 10}
-          - {inst: hard, chunk: 8, n: 10}
-          - {inst: hard, chunk: 9, n: 10}
+          - {inst: hard, chunk: 0, n: 14}
+          - {inst: hard, chunk: 1, n: 14}
+          - {inst: hard, chunk: 2, n: 14}
+          - {inst: hard, chunk: 3, n: 14}
+          - {inst: hard, chunk: 4, n: 14}
+          - {inst: hard, chunk: 5, n: 14}
+          - {inst: hard, chunk: 6, n: 14}
+          - {inst: hard, chunk: 7, n: 14}
+          - {inst: hard, chunk: 8, n: 14}
+          - {inst: hard, chunk: 9, n: 14}
+          - {inst: hard, chunk: 10, n: 14}
+          - {inst: hard, chunk: 11, n: 14}
+          - {inst: hard, chunk: 12, n: 14}
+          - {inst: hard, chunk: 13, n: 14}
           - {inst: medium, chunk: 0, n: 6}
           - {inst: medium, chunk: 1, n: 6}
           - {inst: medium, chunk: 2, n: 6}
           - {inst: medium, chunk: 3, n: 6}
           - {inst: medium, chunk: 4, n: 6}
           - {inst: medium, chunk: 5, n: 6}
-          - {inst: easy, chunk: 0, n: 4}
-          - {inst: easy, chunk: 1, n: 4}
-          - {inst: easy, chunk: 2, n: 4}
-          - {inst: easy, chunk: 3, n: 4}
     steps:
       - uses: actions/checkout@v4
       - name: Kompilo
