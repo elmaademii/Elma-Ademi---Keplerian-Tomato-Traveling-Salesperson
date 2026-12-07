@@ -22,6 +22,9 @@ def route(f, n):
     x = json.load(open(f))["x"]; return [int(round(v)) for v in x[2 * (n - 1):]], x
 
 def run(cmd, secs):
+    # fshi daljet e vjetra që të mos përzihen ndërmjet hapave/instancave
+    for f in ("polish/sdp.json", "polish/or.json", "polish/tb.json"):
+        if f in cmd and os.path.exists(f): os.remove(f)
     try: subprocess.run(cmd, timeout=max(30, secs), capture_output=True)
     except subprocess.TimeoutExpired: pass
 
