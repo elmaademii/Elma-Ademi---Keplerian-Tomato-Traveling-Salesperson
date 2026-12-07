@@ -63,6 +63,7 @@ jobs:
     needs: search
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -74,6 +75,14 @@ jobs:
         run: |
           g++ -O2 -std=c++17 -o check check.cpp
           python3 pick_best.py | tee -a $GITHUB_STEP_SUMMARY
+      - name: Përmirëso (sdp + oropt + tailbeam)
+        working-directory: kttsp
+        run: |
+          g++ -O3 -march=native -std=c++17 -pthread -o sdp sdp.cpp
+          g++ -O3 -march=native -std=c++17 -o oropt oropt.cpp
+          g++ -O3 -march=native -std=c++17 -pthread -o tailbeam tailbeam.cpp
+          echo "### Pas përmirësimit" >> $GITHUB_STEP_SUMMARY
+          python3 polish.py 150 | tee -a $GITHUB_STEP_SUMMARY
       - uses: actions/upload-artifact@v4
         with:
           name: ZGJIDHJET-MË-TË-MIRA
