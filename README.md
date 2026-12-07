@@ -10,13 +10,22 @@ Një anije kozmike duhet të mbledhë N domate që rrotullohen në orbita Kepler
 
 ## Rezultatet
 
-| Instanca | Domate (N) | Koha e misionit | Vlefshmëria |
-| --- | --- | --- | --- |
-| easy | 49 | **122.66 ditë** | ✓ |
-| medium | 181 | **176.73 ditë** | ✓ |
-| hard | 1051 | **356.50 ditë** | ✓ |
+| Instanca | Domate (N) | Versioni i parë | **Tani** | Vlefshmëria |
+| --- | --- | --- | --- | --- |
+| easy (Small) | 49 | 122.66 ditë | **111.756 ditë** | ✓ |
+| medium | 181 | 176.73 ditë | **163.252 ditë** | ✓ |
+| hard (Large) | 1051 | 356.50 ditë | **319.472 ditë** | ✓ |
 
-Për krahasim, sipas rezultateve të publikuara në [arXiv 2608.14354](https://arxiv.org/html/2608.14354), në instancën hard vendi i 1-rë kishte 337.65 ditë dhe i 3-ti 393.23 ditë.
+### Krahasimi me leaderboard-et e optimise.esa.int (7 dhjetor 2026)
+
+| Leaderboard | Vendi 1 | Vendi 2 | Vendi 3 | Kjo zgjidhje | Vendi (nëse dorëzohet) |
+| --- | --- | --- | --- | --- | --- |
+| Large | 272.712 | 316.421 | 323.671 | **319.472** | **3** |
+| Medium | 146.402 | 146.467 | 147.945 | 163.252 | 8 |
+| Small | 101.209 | 101.328 | 101.653 | 111.756 | ≈10 (barazim me 4 të tjerë) |
+| Combined | 32.556 | 29.778 | 29.333 | ≈19.2 pikë | 5 |
+
+Pikët e combined: vendi r (1–10) merr 11 − r pikë, shumëzuar me 1 (Small), 4/3 (Medium) dhe 16/9 (Large).
 
 ## Algoritmi
 
@@ -25,6 +34,14 @@ Për krahasim, sipas rezultateve të publikuara në [arXiv 2608.14354](https://a
 3. **Lema FIFO:** meqë anija mund të presë te çdo domate, për një renditje të dhënë mbërritja më e hershme në çdo hap jep kohët optimale. Kështu kërkimi bëhet vetëm mbi renditjet.
 4. **Beam Search:** ndërton renditjen hap pas hapi dhe ruan B gjendjet më të mira. Kandidatët zgjidhen sipas inklinimit dhe fazës orbitale.
 5. **Programim Dinamik:** për renditjen e gjetur, vendos në mënyrë optimale se ku përdoren 5 manovrat e shtrenjta.
+
+### Përmirësimet e reja
+
+6. **DP sipas segmenteve (`sdp.cpp`):** instanca ndahet në grupe (orbita e ulët/e lartë × ekuatoriale/polare/retrograde) dhe në "urën" e inklinimeve. Për grupet e vogla bën DP mbi nënbashkësi, ekzakt nën FIFO. Për urën përdor zinxhirë ose DP mbi vijë (hope deri në 2 pozicione). Te easy zbuloi se manovrat exception (≤ 600 m/s) mund të përdoren edhe si **kapërcime mbi urë** (deri në ~63°), jo vetëm për ndërrim orbite: 122.66 → **111.756** ditë.
+7. **Tabela Earliest-Arrival + Beam Search (`tab.cpp`, `beam.cpp`):** EA llogaritet paraprakisht për çdo çift në një rrjetë kohore. Kështu beam search bëhet me kërkime në tabelë dhe mund të mbajë 10⁵ gjendje. Si kufi i poshtëm i exceptions të nevojshme përdoren komponentet dhe deficiti i shkallës në grafin e hopeve normale.
+8. **Or-opt me rikohëzim FIFO (`oropt.cpp`):** zhvendos një domate në një pozicion tjetër të rrugës. Pranon lëvizjen vetëm nëse mbërritja në pikën e bashkimit bëhet më e hershme, kështu që objektivi nuk përkeqësohet kurrë.
+9. **Rioptimizim i bishtit (`tailbeam.cpp`):** pas çdo ndryshimi, rendi i grupit të fundit (orbita e ulët) rindërtohet me beam search për kohën e re të hyrjes.
+10. **`polish.py`:** zbaton 6 → 8 → 9 automatikisht mbi zgjidhjet më të mira, si hapi i fundit i GitHub Actions. Te medium dha 165.996 → **163.252** ditë.
 
 ## Kompleksiteti (Big O)
 
@@ -70,6 +87,13 @@ Rasti mesatar është 10⁴–10⁵ herë më i lirë se rasti më i keq. Kostoj
 | `problems/` | Instancat zyrtare (easy, medium, hard) |
 | `solutions/` | Zgjidhjet më të mira |
 | `utils_users.py` | Kodi zyrtar i ESA (kërkon pykep 2.x) |
+| `sdp.cpp`, `mkstruct.py` | DP sipas segmenteve dhe ndarja në segmente |
+| `tab.cpp`, `beam.cpp` | Tabela EA dhe beam search mbi të |
+| `oropt.cpp`, `tailbeam.cpp`, `ealib.hpp` | Or-opt, rioptimizimi i bishtit, funksioni i përbashkët EA |
+| `polish.py`, `pick_best.py` | Përmirësimi automatik dhe zgjedhja e më të mirave (GitHub Actions) |
+| `improve.cpp`, `run_chunk.sh`, `check.cpp` | Kërkim lokal me dritare, kërkimi paralel në Actions, kontroll i shpejtë |
+| `gen3d.cpp` | Krijon të dhënat e vizualizimit 3D nga zgjidhjet |
+| `submission_*.json` | Skedarët gati për dorëzim në optimise.esa.int |
 
 ## Si ekzekutohet
 
@@ -96,6 +120,16 @@ Parametrat:
 - `lambda`: penalizim (në ditë) për çdo domate të lënë pas.
 - `G` dhe pragu: grupet e inklinimit që shihen njëkohësisht.
 
+## Optimizimi në GitHub Actions
+
+Workflow-i `.github/workflows/optimize.yml` (Actions → **Optimizo KTTSP** → Run workflow) ka këto hapa:
+
+1. Ekzekuton paralelisht 20 kërkime, 14 për hard dhe 6 për medium, deri në 5.5 orë secili.
+2. `pick_best.py` zgjedh zgjidhjen më të mirë të vlefshme, duke përfshirë edhe ato në `solutions/`.
+3. `polish.py` i përmirëson me `sdp` + `oropt` + `tailbeam`.
+
+Rezultati shfaqet te *best summary* dhe ruhet si artifact `ZGJIDHJET-MË-TË-MIRA`.
+
 ## Verifikimi
 
 `verify.py` kontrollon të gjitha kushtet e sfidës:
@@ -107,7 +141,7 @@ Parametrat:
 
 Çdo hark kontrollohet edhe me propagim të pavarur Keplerian: gabimi i pozicionit del nën 1 cm.
 
-Rezerva e sigurisë: ΔV ≤ 99.5 m/s për manovrat normale dhe ≤ 599 m/s për manovrat e shtrenjta. Si në pykep 2, elementi i 6-të i çdo orbite lexohet si anomali mesatare.
+Rezerva e sigurisë: ΔV ≤ 99.99 m/s për manovrat normale dhe ≤ 599.9 m/s për manovrat e shtrenjta. Versioni i parë përdorte 99.5 dhe 599. Kodi zyrtar lejon ≤ 100 + 10⁻⁶ m/s, dhe diferenca C++ ↔ verifikues i pavarur është < 10⁻⁷ m/s. Si në pykep 2, elementi i 6-të i çdo orbite lexohet si anomali mesatare.
 
 Verifikimi me kodin zyrtar (pykep 2.x):
 
@@ -123,7 +157,7 @@ print("ΔV maks normal:", max(d for d in dv if d <= 100), "| exceptions:", sum(d
 
 ## Vizualizimi 3D
 
-`kttsp_3d.html` tregon misionin në 3D: Hënën, orbitat, domatet që lëvizin dhe trajektoren e anijes, të llogaritura nga zgjidhjet në `kttsp/solutions/`. Shkarkojeni dhe hapeni në shfletues (kërkon internet).
+`kttsp_3d.html` tregon misionin në 3D: Hënën, orbitat, domatet që lëvizin dhe trajektoren e anijes, të llogaritura nga zgjidhjet më të mira (111.756 / 163.252 / 319.472 ditë) me `gen3d.cpp`. Harqet Lambert propagohen me RK4 dhe gabimi në fund të çdo harku është < 5 cm. Shkarkojeni dhe hapeni në shfletues (kërkon internet).
 
 ## Referenca
 
