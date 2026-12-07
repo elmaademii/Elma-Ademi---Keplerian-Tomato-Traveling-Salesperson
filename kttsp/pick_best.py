@@ -8,7 +8,12 @@ for inst in ["easy", "medium", "hard"]:
     cands = glob.glob(f"results/**/best_{inst}_*.json", recursive=True) + [f"solutions/{inst}.json"]
     best = None
     for c in cands:
-        r = subprocess.run(["./check", f"problems/{inst}.kttsp", c], capture_output=True, text=True).stdout.split()
+        if not os.path.exists(c): continue
+        # check.cpp lexon vetëm JSON kompakt ("x":[...]) — shkruaj një kopje kompakte para kontrollit
+        try: xx = json.load(open(c))["x"]
+        except Exception: continue
+        tmp = f"best/_tmp_{inst}.json"; open(tmp, "w").write(json.dumps({"x": xx}, separators=(",", ":")))
+        r = subprocess.run(["./check", f"problems/{inst}.kttsp", tmp], capture_output=True, text=True).stdout.split()
         if r and r[0] == "VALID" and (best is None or float(r[1]) < best[0]):
             best = (float(r[1]), c)
     if best is None: continue
