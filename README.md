@@ -14,16 +14,16 @@ Një anije kozmike duhet të mbledhë N domate që rrotullohen në orbita Kepler
 | --- | --- | --- | --- | --- |
 | easy (Small) | 49 | 122.66 ditë | **111.756 ditë** | ✓ |
 | medium | 181 | 176.73 ditë | **163.252 ditë** | ✓ |
-| hard (Large) | 1051 | 356.50 ditë | **319.472 ditë** | ✓ |
+| hard (Large) | 1051 | 356.50 ditë | **305.969 ditë** | ✓ |
 
 ### Krahasimi me leaderboard-et e optimise.esa.int (7 dhjetor 2026)
 
 | Leaderboard | Vendi 1 | Vendi 2 | Vendi 3 | Kjo zgjidhje | Vendi (nëse dorëzohet) |
 | --- | --- | --- | --- | --- | --- |
-| Large | 272.712 | 316.421 | 323.671 | **319.472** | **3** |
+| Large | 272.712 | 316.421 | 323.671 | **305.969** | **2** |
 | Medium | 146.402 | 146.467 | 147.945 | 163.252 | 8 |
 | Small | 101.209 | 101.328 | 101.653 | 111.756 | ≈10 (barazim me 4 të tjerë) |
-| Combined | 32.556 | 29.778 | 29.333 | ≈19.2 pikë | 5 |
+| Combined | 32.556 | 29.778 | 29.333 | ≈21.0 pikë | 4 |
 
 Pikët e combined: vendi r (1–10) merr 11 − r pikë, shumëzuar me 1 (Small), 4/3 (Medium) dhe 16/9 (Large).
 
@@ -41,7 +41,7 @@ Pikët e combined: vendi r (1–10) merr 11 − r pikë, shumëzuar me 1 (Small)
 7. **Tabela Earliest-Arrival + Beam Search (`tab.cpp`, `beam.cpp`):** EA llogaritet paraprakisht për çdo çift në një rrjetë kohore. Kështu beam search bëhet me kërkime në tabelë dhe mund të mbajë 10⁵ gjendje. Si kufi i poshtëm i exceptions të nevojshme përdoren komponentet dhe deficiti i shkallës në grafin e hopeve normale.
 8. **Or-opt me rikohëzim FIFO (`oropt.cpp`):** zhvendos një domate në një pozicion tjetër të rrugës. Pranon lëvizjen vetëm nëse mbërritja në pikën e bashkimit bëhet më e hershme, kështu që objektivi nuk përkeqësohet kurrë.
 9. **Rioptimizim i bishtit (`tailbeam.cpp`):** pas çdo ndryshimi, rendi i grupit të fundit (orbita e ulët) rindërtohet me beam search për kohën e re të hyrjes.
-10. **`polish.py`:** zbaton 6 → 8 → 9 automatikisht mbi zgjidhjet më të mira, si hapi i fundit i GitHub Actions. Te medium dha 165.996 → **163.252** ditë.
+10. **`polish.py`:** zbaton 6 → 8 → 9 automatikisht mbi zgjidhjet më të mira, si hapi i fundit i GitHub Actions. Te medium dha 165.996 → **163.252** ditë. Te hard (ekzekutimi #3) dha 316.019 → **305.969** ditë: `sdp` 315.78 → `oropt` 309.13 → `tailbeam` 306.29 → `sdp` + `oropt` 305.97.
 
 ## Kompleksiteti (Big O)
 
@@ -157,7 +157,7 @@ print("ΔV maks normal:", max(d for d in dv if d <= 100), "| exceptions:", sum(d
 
 ## Vizualizimi 3D
 
-`kttsp_3d.html` tregon misionin në 3D: Hënën, orbitat, domatet që lëvizin dhe trajektoren e anijes, të llogaritura nga zgjidhjet më të mira (111.756 / 163.252 / 319.472 ditë) me `gen3d.cpp`. Harqet Lambert propagohen me RK4 dhe gabimi në fund të çdo harku është < 5 cm. Shkarkojeni dhe hapeni në shfletues (kërkon internet).
+`kttsp_3d.html` tregon misionin në 3D: Hënën, orbitat, domatet që lëvizin dhe trajektoren e anijes, të llogaritura nga zgjidhjet më të mira (111.756 / 163.252 / 305.969 ditë) me `gen3d.cpp`. Harqet Lambert propagohen me RK4 dhe gabimi në fund të çdo harku është < 5 cm. Shkarkojeni dhe hapeni në shfletues (kërkon internet).
 
 ## Referenca
 
